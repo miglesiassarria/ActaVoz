@@ -24,7 +24,7 @@ public enum ProviderKind: String, Codable, CaseIterable, Sendable, Identifiable 
         switch self {
         case .openAI: return "https://api.openai.com/v1"
         case .claude: return "https://api.anthropic.com"
-        case .openCodeGo: return "https://opencode.ai/inference/go/v1"
+        case .openCodeGo: return "https://opencode.ai/zen/go/v1"
         case .ollama: return "http://127.0.0.1:11434"
         case .generic: return ""
         }

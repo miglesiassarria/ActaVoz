@@ -133,6 +133,39 @@ public struct ProviderHTTPClient: LanguageProvider {
         }
     }
 
+    /// Detecta los modelos disponibles usando el endpoint de catálogo de cada proveedor.
+    public func listModels() async throws -> [String] {
+        guard let baseURL else { throw ProviderError.unavailable("URL no válida") }
+        switch connection.kind {
+        case .openAI, .openCodeGo, .generic:
+            let request = try getRequest(
+                url: baseURL.appendingPathComponent("models"),
+                authorization: "Bearer " + (try requiredSecret())
+            )
+            let (data, response) = try await transport.send(request)
+            try validate(response)
+            guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let entries = object["data"] as? [[String: Any]] else { throw ProviderError.invalidResponse }
+            return entries.compactMap { $0["id"] as? String }.sorted()
+        case .claude:
+            var request = URLRequest(url: baseURL.appendingPathComponent("v1/models"))
+            request.httpMethod = "GET"
+            request.setValue(try requiredSecret(), forHTTPHeaderField: "x-api-key")
+            request.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
+            let (data, response) = try await transport.send(request)
+            try validate(response)
+            guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let entries = object["data"] as? [[String: Any]] else { throw ProviderError.invalidResponse }
+            return entries.compactMap { $0["id"] as? String }.sorted()
+        case .ollama:
+            let (data, response) = try await transport.send(URLRequest(url: baseURL.appendingPathComponent("api/tags")))
+            try validate(response)
+            guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let entries = object["models"] as? [[String: Any]] else { throw ProviderError.invalidResponse }
+            return entries.compactMap { $0["name"] as? String }.sorted()
+        }
+    }
+
     private func requiredSecret() throws -> String {
         guard let secret, !secret.isEmpty else { throw ProviderError.missingSecret }
         return secret

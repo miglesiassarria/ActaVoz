@@ -106,6 +106,7 @@ struct ProvidersSettingsView: View {
             ProviderEditor(
                 connection: editing ?? ProviderConnection(name: "", kind: .openAI),
                 secret: $editingSecret,
+                isNew: editing?.name.isEmpty ?? true,
                 onCancel: { showingEditor = false },
                 onSave: { connection in save(connection) }
             )
@@ -218,47 +219,185 @@ struct ProvidersSettingsView: View {
 private struct ProviderEditor: View {
     @State var connection: ProviderConnection
     @Binding var secret: String
+    var isNew: Bool = false
     var onCancel: () -> Void
     var onSave: (ProviderConnection) -> Void
 
+    @State private var detectedModels: [String] = []
+    @State private var filter = ""
+    @State private var isDetecting = false
+    @State private var detectionError: String?
+    @State private var didAttemptDetection = false
+    @State private var detectionTask: Task<Void, Never>?
+
+    private var isGeneric: Bool { connection.kind == .generic }
+    private var requiresKey: Bool { connection.kind.requiresKey }
+
+    private var filteredModels: [String] {
+        let term = filter.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return detectedModels }
+        return detectedModels.filter { $0.localizedCaseInsensitiveContains(term) }
+    }
+
+    private var canSave: Bool {
+        !connection.baseURL.trimmingCharacters(in: .whitespaces).isEmpty &&
+        !connection.defaultModel.isEmpty &&
+        (!requiresKey || !secret.isEmpty)
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(connection.name.isEmpty ? "Nueva conexión" : "Editar conexión").font(.title3.bold())
-            Form {
-                TextField("Nombre", text: $connection.name)
-                Picker("Tipo", selection: $connection.kind) {
-                    ForEach(ProviderKind.allCases) { kind in
-                        Text(kind.displayName).tag(kind)
-                    }
-                }
-                TextField("URL base", text: $connection.baseURL)
-                TextField("Modelo principal", text: $connection.defaultModel)
-                TextField("Modelos (separados por comas)", text: Binding(
-                    get: { connection.models.joined(separator: ", ") },
-                    set: { connection.models = $0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }
-                ))
-                if connection.kind.requiresKey {
-                    SecureField("Clave (Llavero)", text: $secret)
-                } else {
-                    Text("Ollama no requiere clave.").font(.caption).foregroundStyle(.secondary)
-                }
-                if !connection.kind.supportsOAuth {
-                    Text("OAuth no disponible para esta app.").font(.caption).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 14) {
+            Text(isNew ? "Añadir proveedor" : "Editar proveedor")
+                .font(.title3.bold())
+            Text("Elige el proveedor. La URL se rellena automáticamente y los modelos se detectan al introducir la clave.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+
+            Picker("Proveedor", selection: kindBinding) {
+                ForEach(ProviderKind.allCases) { kind in
+                    Text(kind.displayName).tag(kind)
                 }
             }
+
+            if isGeneric {
+                TextField("URL base", text: $connection.baseURL, prompt: Text("https://tu-servidor/v1"))
+                Text("Solo el proveedor genérico necesita URL manual.").font(.caption).foregroundStyle(.secondary)
+            } else {
+                LabeledContent("URL") {
+                    Text(connection.baseURL).foregroundStyle(.secondary).textSelection(.enabled)
+                }
+            }
+
+            if requiresKey {
+                SecureField("Clave API", text: $secret)
+                    .textContentType(.password)
+            } else {
+                Text("Ollama local no requiere clave.").font(.caption).foregroundStyle(.secondary)
+            }
+
+            HStack(spacing: 10) {
+                Button(isDetecting ? "Detectando…" : "Detectar modelos") {
+                    Task { await detectModels() }
+                }
+                .disabled(isDetecting || (requiresKey && secret.isEmpty))
+                if isDetecting { ProgressView().controlSize(.small) }
+                Spacer()
+            }
+
+            if let detectionError {
+                Text(detectionError).font(.callout).foregroundStyle(.orange)
+            } else if didAttemptDetection && !isDetecting && detectedModels.isEmpty {
+                Text("No se encontraron modelos. Revisa la clave y la conexión.").font(.callout).foregroundStyle(.orange)
+            }
+
+            if !detectedModels.isEmpty {
+                TextField("Filtrar modelos", text: $filter)
+                Picker("Modelo principal", selection: $connection.defaultModel) {
+                    ForEach(filteredModels, id: \.self) { model in
+                        Text(model).tag(model)
+                    }
+                    if !connection.defaultModel.isEmpty && !filteredModels.contains(connection.defaultModel) && filter.isEmpty {
+                        Text(connection.defaultModel).tag(connection.defaultModel)
+                    }
+                }
+                Text("Selecciona el modelo que se usará por defecto.").font(.caption).foregroundStyle(.secondary)
+            }
+
             HStack {
                 Spacer()
                 Button("Cancelar", action: onCancel)
                 Button("Guardar") {
-                    connection.baseURL = connection.baseURL.trimmingCharacters(in: .whitespaces)
-                    if connection.baseURL.isEmpty { connection.baseURL = connection.kind.defaultBaseURL }
+                    if connection.name.trimmingCharacters(in: .whitespaces).isEmpty {
+                        connection.name = connection.kind.displayName
+                    }
+                    if connection.models.isEmpty { connection.models = detectedModels }
                     onSave(connection)
                 }
                 .keyboardShortcut(.defaultAction)
-                .disabled(connection.name.trimmingCharacters(in: .whitespaces).isEmpty || connection.defaultModel.isEmpty || connection.baseURL.isEmpty)
+                .disabled(!canSave)
             }
         }
-        .padding(20)
-        .frame(width: 480)
+        .padding(22)
+        .frame(width: 520)
+        .onAppear {
+            if connection.name.isEmpty { connection.name = connection.kind.displayName }
+            detectedModels = connection.models
+            if detectedModels.isEmpty { scheduleDetection() }
+        }
+        .onChange(of: secret) { _, _ in scheduleDetection() }
+        .onChange(of: connection.baseURL) { _, _ in
+            if isGeneric { scheduleDetection() }
+        }
+        .onDisappear { detectionTask?.cancel() }
+    }
+
+    private var kindBinding: Binding<ProviderKind> {
+        Binding(
+            get: { connection.kind },
+            set: { newKind in
+                let oldName = connection.kind.displayName
+                connection.kind = newKind
+                connection.baseURL = newKind.defaultBaseURL
+                connection.models = []
+                connection.defaultModel = ""
+                detectedModels = []
+                detectionError = nil
+                didAttemptDetection = false
+                if connection.name.isEmpty || connection.name == oldName {
+                    connection.name = newKind.displayName
+                }
+                scheduleDetection()
+            }
+        )
+    }
+
+    private func scheduleDetection() {
+        detectionTask?.cancel()
+        guard !connection.baseURL.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        guard !isDetecting else { return }
+        guard !requiresKey || !secret.isEmpty else { return }
+        detectionTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            guard !Task.isCancelled else { return }
+            await detectModels()
+        }
+    }
+
+    private func detectModels() async {
+        let baseURL = connection.baseURL.trimmingCharacters(in: .whitespaces)
+        guard !baseURL.isEmpty else {
+            detectionError = "Introduce una URL válida."
+            return
+        }
+        guard !requiresKey || !secret.isEmpty else {
+            detectionError = "Introduce la clave para detectar los modelos."
+            return
+        }
+        isDetecting = true
+        detectionError = nil
+        didAttemptDetection = true
+        defer { isDetecting = false }
+
+        var candidate = connection
+        candidate.baseURL = baseURL
+        let client = ProviderHTTPClient(
+            connection: candidate,
+            secret: secret.isEmpty ? nil : secret,
+            transport: URLSessionTransport()
+        )
+        do {
+            let models = try await client.listModels()
+            detectedModels = models
+            connection.models = models
+            if !models.contains(connection.defaultModel) {
+                connection.defaultModel = models.first ?? ""
+            }
+            if models.isEmpty {
+                detectionError = "El proveedor no devolvió modelos."
+            }
+        } catch {
+            detectionError = error.localizedDescription
+            if detectedModels.isEmpty { connection.defaultModel = "" }
+        }
     }
 }
