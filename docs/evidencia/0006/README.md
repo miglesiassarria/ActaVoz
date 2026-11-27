@@ -13,7 +13,7 @@ Fecha: 2026-11-24. Entorno: macOS 27.2.1/arm64, Xcode 27.2.
   - fallback de preguntas/resúmenes/nombres al modelo principal;
   - contexto dividido solo tras rechazo, con cobertura exacta;
   - errores 401/500 sin filtrar la clave;
-  - Llavero de prueba: guardar, leer y borrar.
+  - Archivo de credenciales: guardar, leer, borrar, texto plano y permisos 600.
 - La UI se compiló y firmó con ActaVoz Development: BUILD SUCCEEDED.
 
 ## Prueba manual
@@ -21,7 +21,7 @@ Fecha: 2026-11-24. Entorno: macOS 27.2.1/arm64, Xcode 27.2.
 - Servidor local simulado en 127.0.0.1:8765.
 - Ajustes → Proveedores → Añadir conexión: Mock, OpenAI, URL local, modelo mock-model y clave de prueba.
 - Guardar, comprobar conexión: «OK: conexión correcta con Mock.»
-- proveedores.json no contiene la clave; security encuentra la cuenta en el Llavero con servicio app.actavoz.providers.
+- proveedores.secretos.json contiene la clave en texto plano con permisos 600; proveedores.json no la contiene.
 - OAuth aparece como no disponible.
 
 ## Límites

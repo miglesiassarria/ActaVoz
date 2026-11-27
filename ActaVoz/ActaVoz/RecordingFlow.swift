@@ -180,7 +180,7 @@ final class RecordingFlowModel: ObservableObject {
             let providerStore = ProviderConfigurationStore(fileURL: StorageLocations.production().providersFile)
             chat = SessionChatModel(
                 folderURL: summary.folderURL,
-                responder: ProviderChatResponder(configurationStore: providerStore, secrets: KeychainSecretStore()),
+                responder: ProviderChatResponder(configurationStore: providerStore, secrets: FileSecretStore()),
                 transcriptProvider: { [weak self] in self?.liveTranscript.text ?? "" }
             )
 

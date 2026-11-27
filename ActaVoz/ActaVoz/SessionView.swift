@@ -98,7 +98,7 @@ struct SessionView: View {
         let participants = session.summary.metadata.participants
         let transcript = session.transcript.plainText
         let store = ProviderConfigurationStore(fileURL: StorageLocations.production().providersFile)
-        let suggester = ProviderNameSuggester(configurationStore: store, secrets: KeychainSecretStore())
+        let suggester = ProviderNameSuggester(configurationStore: store, secrets: FileSecretStore())
         Task { @MainActor in
             do {
                 aiNames = try await suggester.suggest(transcript: transcript, participants: participants)
@@ -128,7 +128,7 @@ struct SessionView: View {
     private func ensureChat() {
         guard chat == nil else { return }
         let store = ProviderConfigurationStore(fileURL: StorageLocations.production().providersFile)
-        let responder = ProviderChatResponder(configurationStore: store, secrets: KeychainSecretStore())
+        let responder = ProviderChatResponder(configurationStore: store, secrets: FileSecretStore())
         chat = SessionChatModel(
             folderURL: model.folderURL,
             responder: responder,

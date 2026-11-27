@@ -25,13 +25,13 @@ struct ProvidersSettingsView: View {
     @State private var showingEditor = false
 
     private let store = ProviderConfigurationStore(fileURL: StorageLocations.production().providersFile)
-    private let secrets: any SecretStore = KeychainSecretStore()
+    private let secrets: any SecretStore = FileSecretStore()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Proveedores de modelos")
                 .font(.title2.bold())
-            Text("Las claves se guardan en el Llavero. OAuth de terceros no está disponible; se usa clave o un servicio local.")
+            Text("Las claves se guardan en proveedores.secretos.json, dentro de la configuración de ActaVoz: texto plano con permisos 600. OAuth de terceros no está disponible.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
 

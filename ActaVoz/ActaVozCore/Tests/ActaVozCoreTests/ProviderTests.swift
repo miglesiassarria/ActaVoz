@@ -166,12 +166,22 @@ final class ProviderTests: XCTestCase {
         XCTAssertTrue(ProviderKind.allCases.allSatisfy { !$0.supportsOAuth })
     }
 
-    func testKeychainStoresAndDeletesTestSecret() throws {
-        let store = KeychainSecretStore(service: "app.actavoz.providers.tests.\(UUID().uuidString)")
-        defer { try? store.delete(account: "test") }
+    func testFileSecretStorePersistsPlainTextWithRestrictedPermissions() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let url = root.appendingPathComponent("proveedores.secretos.json")
+        let store = FileSecretStore(fileURL: url)
         try store.set("secreto", for: "test")
         XCTAssertEqual(try store.secret(for: "test"), "secreto")
-        try store.delete(account: "test")
-        XCTAssertNil(try store.secret(for: "test"))
+
+        let raw = try String(contentsOf: url, encoding: .utf8)
+        XCTAssertTrue(raw.contains("secreto"))
+        let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+        XCTAssertEqual((attributes[.posixPermissions] as? NSNumber)?.intValue, 0o600)
+
+        let reopened = FileSecretStore(fileURL: url)
+        XCTAssertEqual(try reopened.secret(for: "test"), "secreto")
+        try reopened.delete(account: "test")
+        XCTAssertNil(try reopened.secret(for: "test"))
     }
 }

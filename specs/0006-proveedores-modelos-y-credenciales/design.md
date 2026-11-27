@@ -6,7 +6,7 @@ Diseño implementado sobre spec aprobada; dependencias 0002 y 0013 cerradas. Dec
 
 ## Enfoque
 
-- Núcleo Providers.swift: catálogo de tipos, conexiones, configuración versionada, selección de modelos y Llavero.
+- Núcleo Providers.swift: catálogo de tipos, conexiones, configuración versionada, selección de modelos y archivo local de credenciales.
 - ProviderHTTP.swift: contrato LanguageProvider, transporte inyectable y clientes OpenAI-compatible, Claude y Ollama.
 - ProviderContext.swift: envía la transcripción completa; solo divide si el proveedor rechaza por longitud y combina las partes.
 - App: ProvidersSettingsView para catálogo, conexiones, modelos y comprobación de conexión.
@@ -14,7 +14,7 @@ Diseño implementado sobre spec aprobada; dependencias 0002 y 0013 cerradas. Dec
 ## Decisiones
 
 - OpenAI, Claude, OpenCode Go y genérico usan clave; Ollama no requiere clave; OAuth queda desactivado y explicado.
-- Secretos exclusivamente en Llavero (app.actavoz.providers); el JSON solo guarda id, nombre, tipo, URL, modelos y selección.
+- Secretos en proveedores.secretos.json, en la carpeta de configuración y en texto plano con permisos 600; proveedores.json no contiene tokens.
 - No se impone un límite propio de contexto. La división se activa tras rechazo y cubre la transcripción completa.
 - Una conexión activa define el modelo principal; preguntas y resúmenes pueden sobrescribirlo. Nombres y respaldo usan el principal.
 - Sin proveedor activo, las funciones locales siguen disponibles y Ajustes ofrece configurarlo.
