@@ -10,7 +10,7 @@ La definición del proyecto fija `~/.ActaVoz` para sesiones, Library para config
 
 ## Decisión
 
-- Raíz de sesiones `~/.ActaVoz`, con `Notas/` y `Directorios/`; configuración en `Application Support/ActaVoz` y cachés en `Caches/ActaVoz`.
+- Raíz de sesiones `~/.ActaVoz`, con `Notas/`, `Directorios/` y `config/`; cachés en `Caches/ActaVoz`. La configuración se movió a `~/.ActaVoz/config` y se migra desde `Application Support/ActaVoz`.
 - Todas las rutas se construyen desde un `StorageLocations` inyectable. Ninguna prueba escribe en el home real: usan `StorageLocations.testing(root:)` con un directorio temporal.
 - La creación de carpetas es idempotente y no borra ni sobrescribe contenido. Si una ruta existe y no es carpeta, se rechaza con `StorageError.pathIsNotDirectory`; los fallos de creación se informan como `cannotCreateDirectory`.
 - La configuración se guarda como JSON con `Data.write(options: .atomic)` y se rechaza un archivo corrupto con `SettingsError.invalidContents` en lugar de reiniciarlo en silencio.

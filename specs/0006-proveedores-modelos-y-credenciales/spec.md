@@ -5,7 +5,7 @@
 - **Aprobación:** aprobada
 - **Aprobada por:** persona usuaria
 - **Fecha de aprobación:** 2026-11-22
-- **Modificación aprobada:** 2026-11-27, tokens en archivo local de configuración en texto plano (sin Llavero)
+- **Modificación aprobada:** 2026-11-27, tokens en ~/.ActaVoz/config/proveedores.secretos.json, texto plano (sin Llavero)
 
 ## Problema
 

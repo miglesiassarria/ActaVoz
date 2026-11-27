@@ -59,9 +59,11 @@ final class AppBootstrap: ObservableObject {
 
     private let bootstrap: Bootstrap
     private let store: SettingsStore
+    private let fileManager: FileManager
 
     init(locations: StorageLocations, fileManager: FileManager = .default) {
         self.locations = locations
+        self.fileManager = fileManager
         self.repository = SessionRepository(root: locations.root, fileManager: fileManager)
         self.bootstrap = Bootstrap(locations: locations, fileManager: fileManager)
         self.store = SettingsStore(fileURL: locations.settingsFile, fileManager: fileManager)
@@ -70,6 +72,8 @@ final class AppBootstrap: ObservableObject {
     func start() {
         phase = .preparing
         do {
+            try? ConfigurationMigrator(fileManager: fileManager)
+                .migrateIfNeeded(to: locations.configurationDirectory)
             phase = .ready(try bootstrap.prepare())
         } catch {
             phase = .failed(error.localizedDescription)

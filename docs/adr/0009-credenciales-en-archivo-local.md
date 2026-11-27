@@ -10,7 +10,7 @@ La persona usuaria pidió expresamente que los tokens de los proveedores se guar
 
 ## Decisión
 
-- Guardar los tokens en proveedores.secretos.json, dentro de ~/Library/Application Support/ActaVoz.
+- Guardar los tokens en ~/.ActaVoz/config/proveedores.secretos.json.
 - El archivo se escribe con permisos 0600.
 - No se cifra ni se ofusca: es texto plano, tal como se solicitó.
 - La aplicación deja de leer y escribir el Llavero para proveedores.

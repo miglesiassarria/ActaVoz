@@ -142,7 +142,7 @@ Salida: `build/ActaVoz-0.1.0-beta.1.dmg` y su `.sha256`.
 La configuración se guarda en:
 
 ```text
-~/Library/Application Support/ActaVoz/
+~/.ActaVoz/config/
 ```
 
 Archivos principales:
