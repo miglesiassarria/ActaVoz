@@ -75,6 +75,7 @@ struct ProvidersSettingsView: View {
                     .onDelete(perform: delete)
                 }
                 .frame(minHeight: 150)
+                .scrollIndicators(.never)
             }
 
             HStack {

@@ -44,6 +44,7 @@ struct ProfilesSettingsView: View {
                         }
                     }
                 }
+                .scrollIndicators(.never)
             }
 
             HStack {
