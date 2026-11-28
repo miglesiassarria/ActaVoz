@@ -3,6 +3,8 @@ import SwiftUI
 struct SettingsRootView: View {
     var body: some View {
         TabView {
+            AudioSettingsView()
+                .tabItem { Label("Audio", systemImage: "mic") }
             ProfilesSettingsView()
                 .tabItem { Label("Perfiles", systemImage: "person.wave.2") }
             ProvidersSettingsView()

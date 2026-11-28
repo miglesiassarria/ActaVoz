@@ -54,6 +54,9 @@ final class AppBootstrap: ObservableObject {
         repository: repository,
         retentionPolicy: { [weak self] in
             (try? self?.store.load().audioRetentionPolicy) ?? .alwaysKeep
+        },
+        defaultsProvider: { [weak self] in
+            (try? self?.store.load().recordingOptions) ?? RecordingOptions()
         }
     )
 

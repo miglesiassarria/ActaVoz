@@ -157,6 +157,19 @@ Archivos principales:
 
 > **Aviso:** los tokens de `proveedores.secretos.json` no están cifrados. Cualquiera con acceso a tu cuenta o a una copia de seguridad de esta carpeta puede leerlos.
 
+## Ajustes por defecto
+
+En **Ajustes → Audio** puedes fijar los valores con los que se abre **Nueva nota**:
+
+- micrófono concreto o el predeterminado del sistema;
+- incluir micrófono y audio del sistema;
+- idioma por defecto;
+- etiquetar el micrófono como «Yo»;
+- guardar perfiles de voz;
+- política de conservación del audio.
+
+Cada sesión puede cambiar esos valores antes de empezar. La configuración se guarda en `config.json` dentro de `~/.ActaVoz/config/`.
+
 ## Firma y distribución
 
 El proyecto compila con firma **ad-hoc** (`CODE_SIGN_IDENTITY = "-"`). No requiere certificado ni cuenta de Apple. Para publicar una versión notarizada haría falta un **Developer ID Application** y credenciales de notarización; no están configurados.

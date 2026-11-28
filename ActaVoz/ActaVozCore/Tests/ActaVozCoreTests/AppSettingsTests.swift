@@ -39,6 +39,30 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(try store.load(), configuration)
     }
 
+    func testAudioDefaultsRoundTripAndLegacyDecode() throws {
+        let locations = try makeLocations()
+        let store = SettingsStore(fileURL: locations.settingsFile)
+        let configuration = AppConfiguration(
+            hasCompletedFirstRun: true,
+            defaultMicrophoneDeviceID: "mic-1",
+            microphoneEnabledByDefault: false,
+            systemAudioEnabledByDefault: false,
+            defaultLanguage: .english,
+            labelsMicrophoneAsMeByDefault: false,
+            savesVoiceProfilesByDefault: false
+        )
+        try store.save(configuration)
+        XCTAssertEqual(try store.load(), configuration)
+        XCTAssertEqual(try store.load().recordingOptions.microphoneDeviceID, "mic-1")
+        XCTAssertFalse(try store.load().recordingOptions.microphoneEnabled)
+        XCTAssertEqual(try store.load().recordingOptions.language, .english)
+
+        let legacy = #"{"schemaVersion":1,"hasCompletedFirstRun":true,"audioRetentionPolicy":"alwaysKeep"}"#
+        try Data(legacy.utf8).write(to: locations.settingsFile)
+        XCTAssertTrue(try store.load().microphoneEnabledByDefault)
+        XCTAssertEqual(try store.load().defaultLanguage, .spanish)
+    }
+
     func testCorruptedFileIsReportedInsteadOfSilentlyResetting() throws {
         let locations = try makeLocations()
         try FileManager.default.createDirectory(at: locations.configurationDirectory, withIntermediateDirectories: true)
