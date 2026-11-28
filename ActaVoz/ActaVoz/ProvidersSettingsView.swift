@@ -230,6 +230,7 @@ private struct ProviderEditor: View {
     @State private var didAttemptDetection = false
     @State private var detectionTask: Task<Void, Never>?
 
+    private var allowsEditableURL: Bool { connection.kind == .generic || connection.kind == .ollama }
     private var isGeneric: Bool { connection.kind == .generic }
     private var requiresKey: Bool { connection.kind.requiresKey }
 
@@ -259,9 +260,11 @@ private struct ProviderEditor: View {
                 }
             }
 
-            if isGeneric {
-                TextField("URL base", text: $connection.baseURL, prompt: Text("https://tu-servidor/v1"))
-                Text("Solo el proveedor genérico necesita URL manual.").font(.caption).foregroundStyle(.secondary)
+            if allowsEditableURL {
+                TextField("URL base", text: $connection.baseURL, prompt: Text(isGeneric ? "https://tu-servidor/v1" : "http://127.0.0.1:11434"))
+                Text(isGeneric ? "El proveedor genérico necesita una URL compatible con OpenAI." : "Puedes cambiar la dirección o el puerto de tu Ollama.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             } else {
                 LabeledContent("URL") {
                     Text(connection.baseURL).foregroundStyle(.secondary).textSelection(.enabled)
@@ -326,7 +329,7 @@ private struct ProviderEditor: View {
         }
         .onChange(of: secret) { _, _ in scheduleDetection() }
         .onChange(of: connection.baseURL) { _, _ in
-            if isGeneric { scheduleDetection() }
+            if allowsEditableURL { scheduleDetection() }
         }
         .onDisappear { detectionTask?.cancel() }
     }

@@ -54,4 +54,8 @@ final class ProviderModelListTests: XCTestCase {
     func testOpenCodeBaseURL() {
         XCTAssertEqual(ProviderKind.openCodeGo.defaultBaseURL, "https://opencode.ai/zen/go/v1")
     }
+
+    func testOllamaDefaultURL() {
+        XCTAssertEqual(ProviderKind.ollama.defaultBaseURL, "http://127.0.0.1:11434")
+    }
 }
