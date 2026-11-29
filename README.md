@@ -4,7 +4,7 @@
 
 ActaVoz es una aplicación de notas de reuniones para macOS. Graba micrófono y audio del sistema, transcribe y diariza localmente, y permite consultar, resumir y exportar la sesión.
 
-> **Estado actual:** beta ad-hoc `0.1.0-beta.1`. La app no está notarizada por Apple; consulta [Instalación de la beta](#instalación-de-la-beta).
+> **Estado actual:** beta ad-hoc `0.1.0-beta.2`. La app no está notarizada por Apple; consulta [Instalación de la beta](#instalación-de-la-beta).
 
 ## Requisitos
 
@@ -134,10 +134,10 @@ build/releases/mi-version/SHA256SUMS
 Para generar el DMG de la beta ad-hoc:
 
 ```bash
-./scripts/quality/release-adhoc.sh 0.1.0-beta.1
+./scripts/quality/release-adhoc.sh 0.1.0-beta.2
 ```
 
-Salida: `build/ActaVoz-0.1.0-beta.1.dmg` y su `.sha256`.
+Salida: `build/ActaVoz-0.1.0-beta.2.dmg` y su `.sha256`.
 
 ## Configuración local y credenciales
 
@@ -212,7 +212,7 @@ build/                     Artefactos locales (no versionado)
 - [Verificación](docs/verification.md)
 - [Especificaciones](specs/README.md)
 - [Evidencia de la beta](docs/evidencia/0011/README.md)
-- [Release beta](https://github.com/miglesiassarria/ActaVoz/releases/tag/v0.1.0-beta.1)
+- [Release beta](https://github.com/miglesiassarria/ActaVoz/releases/tag/v0.1.0-beta.2)
 
 ## Límites conocidos
 

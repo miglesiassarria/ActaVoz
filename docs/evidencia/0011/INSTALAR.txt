@@ -1,4 +1,4 @@
-ActaVoz 0.1.0 beta 1 — instalación
+ActaVoz 0.1.0 beta 2 — instalación
 
 1. Abre el DMG y arrastra ActaVoz a Aplicaciones.
 2. Intenta abrir ActaVoz. macOS bloqueará la app porque no está notarizada.

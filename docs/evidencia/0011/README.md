@@ -42,3 +42,10 @@ Fecha: 2026-11-26. Hardware: Apple M5 Pro, 48 GB, macOS 27.2.1.
 - spctl: rejected (esperado; no notarizado).
 - Contenido: ActaVoz.app + INSTALAR.txt.
 - Release GitHub: prerelease v0.1.0-beta.1.
+
+## Beta 2 (2026-11-30)
+
+- Release v0.1.0-beta.2 con icono, proveedores guiados, tokens en ~/.ActaVoz/config, ajustes de audio y scroll corregido.
+- Build Release ad-hoc correcto; AppIcon.icns incluido.
+- DMG verificado; SHA256 1f2491407ec8844498e32606c8f05aa063f27f0a320ecf6d2f228f9b46489c2c.
+- spctl rechaza (esperado; no notarizado).
