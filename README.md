@@ -1,5 +1,7 @@
 # ActaVoz
 
+<img src="docs/images/actavoz-logo.png" alt="Logotipo de ActaVoz" width="160">
+
 ActaVoz es una aplicación de notas de reuniones para macOS. Graba micrófono y audio del sistema, transcribe y diariza localmente, y permite consultar, resumir y exportar la sesión.
 
 > **Estado actual:** beta ad-hoc `0.1.0-beta.1`. La app no está notarizada por Apple; consulta [Instalación de la beta](#instalación-de-la-beta).
