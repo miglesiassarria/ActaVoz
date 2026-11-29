@@ -53,6 +53,7 @@ final class RecordingFlowModel: ObservableObject {
 
     private let repository: SessionRepository
     private let retentionPolicy: () -> AudioRetentionPolicy
+    private let defaultsProvider: () -> RecordingOptions
     private let profileStore: SpeakerProfileStore
     private let driver = SystemCaptureDriver()
     @Published var checkingPermissions = false
@@ -66,10 +67,12 @@ final class RecordingFlowModel: ObservableObject {
     init(
         repository: SessionRepository,
         retentionPolicy: @escaping () -> AudioRetentionPolicy = { .alwaysKeep },
+        defaultsProvider: @escaping () -> RecordingOptions = { RecordingOptions() },
         profileStore: SpeakerProfileStore? = nil
     ) {
         self.repository = repository
         self.retentionPolicy = retentionPolicy
+        self.defaultsProvider = defaultsProvider
         self.profileStore = profileStore ?? SpeakerProfileStore(fileURL: StorageLocations.production().profilesFile)
     }
 
@@ -88,12 +91,17 @@ final class RecordingFlowModel: ObservableObject {
         warning = nil
         elapsed = 0
         awaitingAudioDecision = false
-        options = RecordingOptions()
+        options = defaultsProvider()
         liveTranscript.close()
         chat = nil
         notesText = ""
         pendingRecovery = findPendingRecording()
         refreshAvailability()
+        if let selected = options.microphoneDeviceID,
+           !availability.devices.contains(where: { $0.id == selected }) {
+            options.microphoneDeviceID = nil
+            warning = "El micrófono guardado no está disponible; se usará el predeterminado del sistema."
+        }
         isPresented = true
     }
 
@@ -180,7 +188,7 @@ final class RecordingFlowModel: ObservableObject {
             let providerStore = ProviderConfigurationStore(fileURL: StorageLocations.production().providersFile)
             chat = SessionChatModel(
                 folderURL: summary.folderURL,
-                responder: ProviderChatResponder(configurationStore: providerStore, secrets: KeychainSecretStore()),
+                responder: ProviderChatResponder(configurationStore: providerStore, secrets: FileSecretStore()),
                 transcriptProvider: { [weak self] in self?.liveTranscript.text ?? "" }
             )
 

@@ -39,6 +39,7 @@ struct TemplatesSettingsView: View {
                     }
                 }
             }
+            .scrollIndicators(.never)
         }
         .padding(20)
         .task { load() }

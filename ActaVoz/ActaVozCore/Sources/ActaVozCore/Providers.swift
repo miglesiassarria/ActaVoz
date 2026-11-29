@@ -1,5 +1,4 @@
 import Foundation
-import Security
 
 public enum ProviderKind: String, Codable, CaseIterable, Sendable, Identifiable {
     case openAI
@@ -24,7 +23,7 @@ public enum ProviderKind: String, Codable, CaseIterable, Sendable, Identifiable 
         switch self {
         case .openAI: return "https://api.openai.com/v1"
         case .claude: return "https://api.anthropic.com"
-        case .openCodeGo: return "https://opencode.ai/inference/go/v1"
+        case .openCodeGo: return "https://opencode.ai/zen/go/v1"
         case .ollama: return "http://127.0.0.1:11434"
         case .generic: return ""
         }
@@ -182,70 +181,6 @@ public protocol SecretStore: Sendable {
     func set(_ secret: String, for account: String) throws
     func secret(for account: String) throws -> String?
     func delete(account: String) throws
-}
-
-public enum SecretStoreError: Error, LocalizedError, Equatable {
-    case keychain(Int32)
-    case invalidData
-
-    public var errorDescription: String? {
-        switch self {
-        case .keychain(let status): return "El Llavero rechazó la operación (código \(status))."
-        case .invalidData: return "El secreto guardado no es válido."
-        }
-    }
-}
-
-/// Credenciales exclusivamente en el Llavero; nunca en JSON ni en logs.
-public struct KeychainSecretStore: SecretStore {
-    public var service: String
-
-    public init(service: String = "app.actavoz.providers") {
-        self.service = service
-    }
-
-    private func baseQuery(_ account: String) -> [String: Any] {
-        [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-        ]
-    }
-
-    public func set(_ secret: String, for account: String) throws {
-        let data = Data(secret.utf8)
-        let query = baseQuery(account)
-        let attributes: [String: Any] = [kSecValueData as String: data]
-        let status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
-        if status == errSecItemNotFound {
-            var add = query
-            add[kSecValueData as String] = data
-            add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-            let addStatus = SecItemAdd(add as CFDictionary, nil)
-            guard addStatus == errSecSuccess else { throw SecretStoreError.keychain(addStatus) }
-        } else if status != errSecSuccess {
-            throw SecretStoreError.keychain(status)
-        }
-    }
-
-    public func secret(for account: String) throws -> String? {
-        var query = baseQuery(account)
-        query[kSecReturnData as String] = true
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
-        var item: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &item)
-        if status == errSecItemNotFound { return nil }
-        guard status == errSecSuccess, let data = item as? Data else { throw SecretStoreError.keychain(status) }
-        guard let value = String(data: data, encoding: .utf8) else { throw SecretStoreError.invalidData }
-        return value
-    }
-
-    public func delete(account: String) throws {
-        let status = SecItemDelete(baseQuery(account) as CFDictionary)
-        guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw SecretStoreError.keychain(status)
-        }
-    }
 }
 
 public final class InMemorySecretStore: SecretStore, @unchecked Sendable {

@@ -24,7 +24,7 @@ final class SummaryController: ObservableObject {
         self.service = SummaryService(
             responder: ProviderSummaryResponder(
                 configurationStore: ProviderConfigurationStore(fileURL: StorageLocations.production().providersFile),
-                secrets: KeychainSecretStore()
+                secrets: FileSecretStore()
             )
         )
         load()

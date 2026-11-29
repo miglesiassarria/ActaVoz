@@ -2,10 +2,10 @@
 
 Estado: done.
 
-- [x] **T1. Configuración, conexiones y Llavero**
+- [x] **T1. Configuración, conexiones y credenciales locales**
   - Objetivo: AC1–AC3 y AC6.
   - Evidencia:
-    - Método: ProviderTests, UI con servidor local y Llavero.
+    - Método: ProviderTests, UI con servidor local y archivo de credenciales.
     - Resultado: 11 pruebas; JSON sin secretos; una conexión simulada OK; OAuth no ofrecido.
     - Fecha: 2026-11-26.
     - Commit: 9c5889c y cierre.

@@ -11,7 +11,7 @@
 ## Decisión
 
 - Usar API key para OpenAI, Claude, OpenCode Go y genérico; Ollama sin clave.
-- Guardar secretos solo en el Llavero; la configuración JSON no contiene credenciales.
+- Guardar secretos en un archivo local de configuración, en texto plano y con permisos 600; ver ADR 0009.
 - No prometer OAuth: la UI lo muestra como no disponible.
 - Enviar la transcripción completa. Si el proveedor rechaza por longitud, dividirla y combinar las partes; no imponer un límite propio.
 - Mantener una conexión activa con modelo principal y overrides opcionales para preguntas y resúmenes; nombres usan el principal.

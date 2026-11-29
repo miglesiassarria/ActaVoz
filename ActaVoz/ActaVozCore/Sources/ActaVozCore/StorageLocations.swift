@@ -12,16 +12,14 @@ public struct StorageLocations: Equatable, Sendable {
         self.cachesDirectory = cachesDirectory
     }
 
-    /// Ubicaciones reales: sesiones bajo `~/.ActaVoz`, configuración en Library y cachés en Caches.
+    /// Ubicaciones reales: sesiones y configuración bajo `~/.ActaVoz`, cachés en Caches.
     public static func production(fileManager: FileManager = .default) -> StorageLocations {
         let home = fileManager.homeDirectoryForCurrentUser
-        let support = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? home.appendingPathComponent("Library/Application Support", isDirectory: true)
         let caches = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first
             ?? home.appendingPathComponent("Library/Caches", isDirectory: true)
         return StorageLocations(
             root: home.appendingPathComponent(".ActaVoz", isDirectory: true),
-            configurationDirectory: support.appendingPathComponent("ActaVoz", isDirectory: true),
+            configurationDirectory: home.appendingPathComponent(".ActaVoz/config", isDirectory: true),
             cachesDirectory: caches.appendingPathComponent("ActaVoz", isDirectory: true)
         )
     }
@@ -40,6 +38,7 @@ public struct StorageLocations: Equatable, Sendable {
     public var settingsFile: URL { configurationDirectory.appendingPathComponent("config.json") }
     public var profilesFile: URL { configurationDirectory.appendingPathComponent("perfiles.json") }
     public var providersFile: URL { configurationDirectory.appendingPathComponent("proveedores.json") }
+    public var providersSecretsFile: URL { configurationDirectory.appendingPathComponent("proveedores.secretos.json") }
     public var templatesFile: URL { configurationDirectory.appendingPathComponent("plantillas.json") }
 }
 

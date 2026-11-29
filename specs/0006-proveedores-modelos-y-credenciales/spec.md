@@ -5,6 +5,7 @@
 - **Aprobación:** aprobada
 - **Aprobada por:** persona usuaria
 - **Fecha de aprobación:** 2026-11-22
+- **Modificación aprobada:** 2026-11-27, tokens en ~/.ActaVoz/config/proveedores.secretos.json, texto plano (sin Llavero)
 
 ## Problema
 
@@ -20,7 +21,7 @@ La persona configura proveedores, credenciales y modelos; la aplicación usa la 
 | --- | --- | --- | --- |
 | AC1 | **Catálogo:** Ofrecer OpenAI por clave y OAuth sujeto a compatibilidad, Claude, OpenCode Go, Ollama y proveedor genérico con URL, token y modelo. | Recorrer opciones con servicios simulados; contrastar OAuth con documentación y prueba autorizada. | cumplido: catálogo en Ajustes; OpenAI/Claude/Ollama y contrato compatible; OAuth no disponible |
 | AC2 | **Múltiples conexiones:** Configurar varias conexiones y seleccionar una activa sin introducir de nuevo datos. | Guardar dos conexiones ficticias, alternarlas y reabrir Ajustes. | cumplido: varias conexiones y activa en almacén y Ajustes |
-| AC3 | **Credenciales:** Guardar claves y credenciales OAuth en Llavero local, reutilizarlas y solicitar corrección cuando dejen de funcionar. | Configurar clave de prueba, reiniciar y simular rechazo sin registrar secretos. | cumplido: claves en Llavero, reutilización y 401 sin filtrar secretos |
+| AC3 | **Credenciales:** Guardar claves en un archivo local de configuración en texto plano (permisos 600), reutilizarlas y solicitar corrección cuando dejen de funcionar. | Configurar clave de prueba, reiniciar y simular rechazo sin registrar secretos. | cumplido: claves en proveedores.secretos.json, reutilización y 401 sin filtrar secretos |
 | AC4 | **Selección de modelo:** Elegir modelo principal y permitir asignar opcionalmente modelos específicos para preguntas y resúmenes. | Configurar opciones y verificar modelo recibido por proveedor simulado. | cumplido: modelo principal y overrides verificados en chat/resumen/síntesis |
 | AC5 | **Conexión:** Permitir comprobar la conexión y mostrar errores comprensibles sin exponer credenciales. | Simular éxito, credencial inválida y servicio inaccesible. | cumplido: éxito y errores; avisos con reintento/cambio de modelo |
 | AC6 | **OAuth:** Comprobar compatibilidad del flujo de terceros antes de prometerlo; si está disponible permitir conectar y desconectar en Ajustes. | Registrar evidencia de autorización y ejecutar conexión y revocación con cuenta de prueba si procede. | cumplido: OAuth de terceros descartado por falta de flujo autorizado |
@@ -54,7 +55,7 @@ La persona configura proveedores, credenciales y modelos; la aplicación usa la 
 ## Invariantes aplicables
 
 - `AGENTS.md`, `docs/sdd.md`, `docs/verification.md` y `DEFINICION_PROYECTO.md`; no iniciar design sin aprobación explícita.
-- No transmitir audio a proveedores de modelos de lenguaje; credenciales en el Llavero; sin proveedor activo por defecto.
+- No transmitir audio a proveedores de modelos de lenguaje; credenciales en proveedores.secretos.json en texto plano; sin proveedor activo por defecto.
 
 ## Aprendizajes durante la implementación
 

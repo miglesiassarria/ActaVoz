@@ -12,7 +12,8 @@ final class StorageLocationsTests: XCTestCase {
         XCTAssertTrue(locations.notesDirectory.path.hasPrefix(locations.root.path))
         XCTAssertTrue(locations.userDirectoriesDirectory.path.hasPrefix(locations.root.path))
 
-        XCTAssertTrue(locations.configurationDirectory.path.contains("Application Support/ActaVoz"))
+        XCTAssertEqual(locations.configurationDirectory, home.appendingPathComponent(".ActaVoz/config", isDirectory: true))
+        XCTAssertEqual(locations.providersSecretsFile.lastPathComponent, "proveedores.secretos.json")
         XCTAssertTrue(locations.cachesDirectory.path.contains("Library/Caches/ActaVoz"))
         XCTAssertEqual(locations.settingsFile.lastPathComponent, "config.json")
         XCTAssertTrue(locations.settingsFile.path.hasPrefix(locations.configurationDirectory.path))

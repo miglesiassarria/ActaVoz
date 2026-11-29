@@ -5,23 +5,47 @@ public struct AppConfiguration: Codable, Equatable, Sendable {
     public var schemaVersion: Int
     public var hasCompletedFirstRun: Bool
     public var audioRetentionPolicy: AudioRetentionPolicy
+    public var defaultMicrophoneDeviceID: String?
+    public var microphoneEnabledByDefault: Bool
+    public var systemAudioEnabledByDefault: Bool
+    public var defaultLanguage: SessionLanguage
+    public var labelsMicrophoneAsMeByDefault: Bool
+    public var savesVoiceProfilesByDefault: Bool
 
     public static let current = AppConfiguration(schemaVersion: 1, hasCompletedFirstRun: false)
 
     public init(
         schemaVersion: Int = 1,
         hasCompletedFirstRun: Bool = false,
-        audioRetentionPolicy: AudioRetentionPolicy = .alwaysKeep
+        audioRetentionPolicy: AudioRetentionPolicy = .alwaysKeep,
+        defaultMicrophoneDeviceID: String? = nil,
+        microphoneEnabledByDefault: Bool = true,
+        systemAudioEnabledByDefault: Bool = true,
+        defaultLanguage: SessionLanguage = .spanish,
+        labelsMicrophoneAsMeByDefault: Bool = true,
+        savesVoiceProfilesByDefault: Bool = true
     ) {
         self.schemaVersion = schemaVersion
         self.hasCompletedFirstRun = hasCompletedFirstRun
         self.audioRetentionPolicy = audioRetentionPolicy
+        self.defaultMicrophoneDeviceID = defaultMicrophoneDeviceID
+        self.microphoneEnabledByDefault = microphoneEnabledByDefault
+        self.systemAudioEnabledByDefault = systemAudioEnabledByDefault
+        self.defaultLanguage = defaultLanguage
+        self.labelsMicrophoneAsMeByDefault = labelsMicrophoneAsMeByDefault
+        self.savesVoiceProfilesByDefault = savesVoiceProfilesByDefault
     }
 
     private enum CodingKeys: String, CodingKey {
         case schemaVersion
         case hasCompletedFirstRun
         case audioRetentionPolicy
+        case defaultMicrophoneDeviceID
+        case microphoneEnabledByDefault
+        case systemAudioEnabledByDefault
+        case defaultLanguage
+        case labelsMicrophoneAsMeByDefault
+        case savesVoiceProfilesByDefault
     }
 
     public init(from decoder: Decoder) throws {
@@ -29,6 +53,12 @@ public struct AppConfiguration: Codable, Equatable, Sendable {
         schemaVersion = try container.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 1
         hasCompletedFirstRun = try container.decodeIfPresent(Bool.self, forKey: .hasCompletedFirstRun) ?? false
         audioRetentionPolicy = try container.decodeIfPresent(AudioRetentionPolicy.self, forKey: .audioRetentionPolicy) ?? .alwaysKeep
+        defaultMicrophoneDeviceID = try container.decodeIfPresent(String.self, forKey: .defaultMicrophoneDeviceID)
+        microphoneEnabledByDefault = try container.decodeIfPresent(Bool.self, forKey: .microphoneEnabledByDefault) ?? true
+        systemAudioEnabledByDefault = try container.decodeIfPresent(Bool.self, forKey: .systemAudioEnabledByDefault) ?? true
+        defaultLanguage = try container.decodeIfPresent(SessionLanguage.self, forKey: .defaultLanguage) ?? .spanish
+        labelsMicrophoneAsMeByDefault = try container.decodeIfPresent(Bool.self, forKey: .labelsMicrophoneAsMeByDefault) ?? true
+        savesVoiceProfilesByDefault = try container.decodeIfPresent(Bool.self, forKey: .savesVoiceProfilesByDefault) ?? true
     }
 }
 

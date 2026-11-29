@@ -19,7 +19,7 @@ final class SynthesisController: ObservableObject {
         self.service = SynthesisService(
             responder: ProviderSynthesisResponder(
                 configurationStore: ProviderConfigurationStore(fileURL: StorageLocations.production().providersFile),
-                secrets: KeychainSecretStore()
+                secrets: FileSecretStore()
             )
         )
         load()

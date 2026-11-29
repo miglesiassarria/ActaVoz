@@ -44,7 +44,7 @@ Estado: `done`. Todos los criterios verificados en la app real, incluida la recu
 | --- | --- | --- |
 | AC1 | cumplido | Panel con idioma, perfiles, fuentes, dispositivo y «Empezar»; captura 01. |
 | AC2 | cumplido (2026-11-24) | Explicación visible; «Solicitar permisos» mostró el diálogo de micrófono y verificó audio del sistema; ambos Permitido. Con firma estable los permisos sobreviven a recompilar y volver a firmar. Si TCC no responde, la interfaz se libera a los 8 s. |
-| AC3 | cumplido (2026-11-24) | Captura real de 16 s con CAF separados; correlación de envolventes 0,8946 y desfase micrófono-sistema de +51,1 ms (trayecto acústico). |
+| AC3 | cumplido (2026-11-28) | Captura real con CAF separados y desfase +51,1 ms; Ajustes > Audio permite fijar micrófono, fuentes, idioma, etiquetado y perfiles por defecto, y Nueva nota los aplica. |
 | AC4 | cumplido | Sin ninguna fuente disponible, «Empezar» deshabilitado y aviso; pruebas de fuente única. |
 | AC5 | cumplido con matiz | Pausa real: contador 00:20 y CAF sin crecer; reanuda hasta 00:24. Los dispositivos siguen activos y se descartan muestras durante la pausa. |
 | AC6 | cumplido (2026-11-24) | Cambio real de entrada: aviso, continuación con sistema, recuperación al volver USB (nuevo tramo del CAF desde 18,79 s) y audio final de 32,81 s. |
